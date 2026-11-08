@@ -22,6 +22,8 @@ export interface NavFormProps {
   start: START;
   setStart: StartSetter;
   handleStart: () => void;
+  setMenuOpen: (value: boolean) => void;
+  btnRef: React.RefObject<HTMLButtonElement> | null;
 }
 
 export type MainTimerProps = {
@@ -29,4 +31,5 @@ export type MainTimerProps = {
   hours: number;
   minutes: number;
   seconds: number;
+  isEnd: boolean;
 };
