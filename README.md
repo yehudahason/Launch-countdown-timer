@@ -98,5 +98,4 @@ The test suite includes 5 unit tests and 9 browser tests, covering countdown cal
 
 ## Author
 
-- GitHub — [Yehuda Hason](https://github.com/yehudahason)
-- Frontend Mentor — [Yehuda Hason](https://www.frontendmentor.io/profile/yehudahason)
+Coded by [Yehuda Hason](https://github.com/yehudahason).
