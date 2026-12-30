@@ -17,13 +17,11 @@
 }
 
 body {
-  font-family: "Red Hat Text";
+  font-family: "Red Hat Text", sans-serif;
 }
-img.fr:hover {
+.social-icon:hover {
   filter: brightness(0) saturate(100%) invert(35%) sepia(75%) saturate(1600%)
     hue-rotate(350deg) brightness(92%) contrast(92%);
-
-  cursor: pointer;
 }
 
 .attribution {
@@ -41,11 +39,11 @@ img.fr:hover {
   margin: 0 0.25rem;
   text-decoration: none;
   font-weight: 600;
-  color: rgb(210, 93, 50);
+  color: rgb(227, 109, 64);
 }
 
 .attribution a:hover {
-  opacity: 0.5;
+  text-decoration: underline;
 }
 
 /* Separator dot */
@@ -77,5 +75,48 @@ img.fr:hover {
   }
   to {
     transform: rotateX(0deg);
+  }
+}
+
+/* Preserve the original popup position and appearance using a native modal. */
+.settings-dialog {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  margin: 0;
+  padding: 0;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  translate: -50% -50%;
+  scale: 1.1;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+@media (max-height: 450px) {
+  .settings-dialog form {
+    max-height: 72dvh;
+    overflow-y: auto;
+  }
+}
+
+.settings-dialog::backdrop {
+  background: transparent;
+}
+
+:where(button, input, a):focus-visible {
+  outline: 2px solid #fbccd7;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  :where(button, input, a):focus-visible {
+    outline-color: Highlight;
+  }
+
+  .gradient-text {
+    background: none;
+    color: CanvasText;
   }
 }

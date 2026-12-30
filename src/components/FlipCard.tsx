@@ -1,48 +1,60 @@
 import { useEffect, useRef, useState } from "react";
 
-import type { FlipCardProps } from "../types";
+interface FlipCardProps {
+  value: number;
+  left: boolean;
+  reducedMotion: boolean;
+}
 
-export default function FlipCard({ value, left }: FlipCardProps) {
+type FlipState = {
+  from: number;
+  to: number;
+  phase: "top" | "bottom" | "idle";
+};
+
+const FLIP_HALF_DURATION = 400;
+
+export default function FlipCard({ value, left, reducedMotion }: FlipCardProps) {
   const previous = useRef(value);
-
-  const [top, setTop] = useState(value);
-  const [bottom, setBottom] = useState(value);
-
-  const [topFlip, setTopFlip] = useState(value);
-  const [bottomFlip, setBottomFlip] = useState(value);
-
-  const [flipTop, setFlipTop] = useState(false);
-  const [flipBottom, setFlipBottom] = useState(false);
+  const [flip, setFlip] = useState<FlipState>({
+    from: value,
+    to: value,
+    phase: "idle",
+  });
 
   useEffect(() => {
-    if (value === previous.current) return;
+    const from = previous.current;
+    previous.current = value;
 
-    setTopFlip(previous.current);
-    setBottomFlip(value);
-    setFlipTop(true);
+    if (reducedMotion || from === value) {
+      setFlip({ from: value, to: value, phase: "idle" });
+      return;
+    }
 
-    const timer1 = setTimeout(() => {
-      setTop(value);
-      setFlipTop(false);
-      setFlipBottom(true);
+    setFlip({ from, to: value, phase: "top" });
 
-      const timer2 = setTimeout(() => {
-        setBottom(value);
-        setFlipBottom(false);
-        previous.current = value;
-      }, 400);
+    const topTimer = window.setTimeout(() => {
+      setFlip({ from, to: value, phase: "bottom" });
+    }, FLIP_HALF_DURATION);
 
-      // Store timer2 so cleanup can access it
-      cleanupTimer2 = timer2;
-    }, 400);
-
-    let cleanupTimer2: ReturnType<typeof setTimeout>;
+    const bottomTimer = window.setTimeout(() => {
+      setFlip({ from: value, to: value, phase: "idle" });
+    }, 2 * FLIP_HALF_DURATION);
 
     return () => {
-      clearTimeout(timer1);
-      clearTimeout(cleanupTimer2);
+      window.clearTimeout(topTimer);
+      window.clearTimeout(bottomTimer);
     };
-  }, [value]);
+  }, [value, reducedMotion]);
+
+  const top = reducedMotion
+    ? value
+    : flip.phase === "top" ? flip.from : flip.to;
+  const bottom = reducedMotion
+    ? value
+    : flip.phase === "idle" ? flip.to : flip.from;
+  const flipTop = !reducedMotion && flip.phase === "top";
+  const flipBottom = !reducedMotion && flip.phase === "bottom";
 
   return (
     <div
@@ -70,6 +82,7 @@ export default function FlipCard({ value, left }: FlipCardProps) {
       {/* Animated Top */}
       {flipTop && (
         <div
+          key={`top-${flip.from}-${flip.to}`}
           className={`animate-flip-top absolute inset-x-0 top-0 z-30 flex h-1/2 items-end justify-center overflow-hidden  bg-[#252530] border ${left ? "sm:rounded-tl-xl rounded-tl border-l-blue-900 border-r-0 border-t-blue-900" : "sm:rounded-tr-xl rounded-tr border-l-0 border-r-blue-900 border-t-blue-900"}`}
           style={{
             transformOrigin: "bottom",
@@ -77,7 +90,7 @@ export default function FlipCard({ value, left }: FlipCardProps) {
           }}
         >
           <span className="translate-y-[50%] text-[clamp(2rem,8vw,5rem)] leading-none font-bold text-[#FB5E84]">
-            {topFlip}
+            {flip.from}
           </span>
         </div>
       )}
@@ -85,6 +98,7 @@ export default function FlipCard({ value, left }: FlipCardProps) {
       {/* Animated Bottom */}
       {flipBottom && (
         <div
+          key={`bottom-${flip.from}-${flip.to}`}
           className={`border animate-flip-bottom absolute inset-x-0 bottom-0 z-20 flex h-1/2 items-start justify-center overflow-hidden  bg-[#2C2E44]
             ${left ? "sm:rounded-bl-xl border-r-0 rounded-bl border-l-blue-900 border-b-blue-900" : "sm:rounded-br-xl rounded-br border-l-0 border-r-blue-900 border-b-blue-900"}`}
           style={{
@@ -93,7 +107,7 @@ export default function FlipCard({ value, left }: FlipCardProps) {
           }}
         >
           <span className="translate-y-[-50%] text-[clamp(2rem,8vw,5rem)] leading-none font-bold text-[#FB5E84]">
-            {bottomFlip}
+            {flip.to}
           </span>
         </div>
       )}
